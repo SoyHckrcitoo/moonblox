@@ -180,7 +180,7 @@ fn main() {
             "Acceso directo en el Escritorio y el menú Inicio".into(),
             "Se borra del todo desde aquí o desde Aplicaciones".into(),
         ],
-        Theme { bg_top: (0, 0, 0), bg_bottom: (0, 0, 0), accent_a: (0, 170, 150), accent_b: (37, 99, 235), card: (10, 14, 22) },
+        Theme { bg_top: (0, 0, 0), bg_bottom: (0, 0, 0), accent_a: (0, 170, 150), accent_b: (37, 99, 235), card: (10, 14, 22), variant: 1 },
         "SoyHckrcitoo  •  Launcher legit e independiente, sin Bloxstrap/Lucy's  •  Sin administrador",
         on_click,
     );
