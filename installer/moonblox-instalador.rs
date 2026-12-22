@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 
 const MOONBLOX_EXE: &[u8] = include_bytes!("../../assets/moonblox.exe");
-const VERSION: &str = "1.1.0";
+const VERSION: &str = "1.4.0";
 
 fn default_dir() -> PathBuf { local_appdata().join("MoonBlox") }
 

@@ -1,4 +1,4 @@
-# MoonBlox (Rust) v1.0.1
+# MoonBlox (Rust) v1.1.0
 
 Launcher **legit e independiente**: no usa Bloxstrap ni Lucy's Bloxstrap, ni
 siquiera si tienen registrado el protocolo `roblox://` en tu PC. Lanza
@@ -8,7 +8,8 @@ el arranque como argumento, sin pasar por el protocolo de Windows.
 No es Roblox reescrito: usa el cliente oficial. Sin inyección, sin exploits,
 sin pedir contraseña.
 
-- Doble clic: aplica FastFlags (FPS desbloqueados) y abre Roblox oficial.
+- Doble clic: abre la ventana de MoonBlox (launcher). Roblox NO se abre solo: ajustas FPS/calidad/mod visual y pulsas «Jugar».
+- Animaciones suaves estilo Apple en ventana, instaladores y web (entrada escalonada, hover con escala, reveal al scroll).
 - `moonblox play <placeId>` · `fps <30-1000>` · `quality <1-10>` · `cache` · `info` · `dry-run`
 - **Mods visuales** (FastFlags): `moonblox visual rendimiento|equilibrado|ultra|sin-sombras`
   (MSAA + sombras + calidad; se aplica al abrir Roblox).

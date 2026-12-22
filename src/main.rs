@@ -4,6 +4,9 @@
 //! y atajos útiles. Nunca abre el protocolo roblox:// de Windows: si otro
 //! launcher (Bloxstrap/Lucy's) lo tiene registrado, no se le llama jamás.
 //! Sin inyección, sin exploits, sin tocar cuentas ni contraseñas.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+#[cfg(windows)]
+mod ui;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -202,9 +205,9 @@ fn clear_cache() -> std::io::Result<u64> {
     Ok(freed)
 }
 fn print_help() {
-    println!("MoonBlox 1.0.1 — launcher legit e independiente para Roblox (cliente oficial, sin Bloxstrap/Lucy's)\n");
+    println!("MoonBlox 1.1.0 — launcher legit e independiente para Roblox (cliente oficial, sin Bloxstrap/Lucy's)\n");
     println!("Uso: moonblox [comando]");
-    println!("  (sin comando)        Aplica FastFlags y abre Roblox");
+    println!("  (sin comando)        Abre la ventana de MoonBlox (launcher)");
     println!("  play <placeId>       Abre un juego por su ID");
     println!("  fps <30-1000>        FPS objetivo (desbloqueo de FPS)");
     println!("  quality <1-10>       Calidad gráfica");
@@ -215,7 +218,7 @@ fn print_help() {
     println!("  info                 Muestra config y ruta de Roblox detectada");
     println!("  dry-run              Muestra qué haría, sin tocar nada");
 }
-fn main() {
+fn cli_main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let mut cfg = load_config();
     match args.first().map(|s| s.as_str()) {
@@ -296,6 +299,130 @@ fn main() {
         Some("help") | Some("--help") | Some("-h") => print_help(),
         Some(other) => { eprintln!("Comando desconocido: {other}\n"); print_help(); std::process::exit(2); }
     }
+}
+
+
+// ---------- Ventana launcher (Windows) ----------
+// Al abrir MoonBlox NO se abre Roblox: se abre esta ventana. Roblox solo
+// arranca cuando pulsas «Jugar». Sin consola detrás.
+#[cfg(windows)]
+fn gui_main() {
+    use ui::*;
+    fn cfg_of(app: &App) -> Config { Config::parse(&app.data) }
+    fn refresh(app: &mut App) {
+        let c = cfg_of(app);
+        app.features = vec![
+            format!("FPS objetivo: {}", c.fps),
+            format!("Calidad gráfica: {}/10", c.graphics_quality),
+            format!("Mod visual: {}", c.visual),
+            "Roblox oficial, sin Bloxstrap".into(),
+        ];
+        for b in app.buttons.iter_mut() {
+            match b.id {
+                2 => b.label = format!("FPS: {}  (toca para cambiar)", c.fps),
+                3 => b.label = format!("Calidad: {}/10  (toca para cambiar)", c.graphics_quality),
+                _ => {}
+            }
+        }
+        app.info_line = match find_roblox_player() {
+            Some(p) => format!("Roblox detectado: {}", p.display()),
+            None => "Roblox oficial no detectado: instálalo desde roblox.com".into(),
+        };
+    }
+    fn save(app: &mut App, c: &Config) {
+        app.data = c.serialize();
+        let _ = save_config(c);
+        refresh(app);
+    }
+    fn on_click(app: &mut App, id: usize, hwnd: Hwnd) {
+        let mut c = cfg_of(app);
+        match id {
+            1 => {
+                app.step("Aplicando tus ajustes…", 40);
+                let _ = apply_fastflags(&c);
+                match launch(None) {
+                    Ok(_) => app.done("Roblox abierto con tus ajustes. Puedes cerrar MoonBlox y a jugar."),
+                    Err(e) => app.fail(&format!("No se pudo abrir Roblox: {e}")),
+                }
+            }
+            2 => {
+                c.fps = match c.fps { 60 => 120, 120 => 240, 240 => 360, 360 => 1000, _ => 60 };
+                save(app, &c);
+                app.status = format!("FPS objetivo: {}. Se aplica al pulsar Jugar.", c.fps);
+            }
+            3 => {
+                c.graphics_quality = match c.graphics_quality { 10 => 7, 7 => 5, 5 => 3, 3 => 1, _ => 10 };
+                save(app, &c);
+                app.status = format!("Calidad gráfica: {}/10. Se aplica al pulsar Jugar.", c.graphics_quality);
+            }
+            4 => {
+                let found = find_hacks();
+                if found.is_empty() {
+                    app.status = "Sin hacks conocidos detectados. Todo limpio.".into();
+                    app.progress = -1;
+                } else {
+                    let list = found.iter().take(8).map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n");
+                    if confirm(hwnd, &format!("He detectado {} hack(s) conocido(s):\n\n{}\n\n¿Los borro?", found.len(), list), "MoonBlox — anti-hacks") {
+                        let (ok, fail) = delete_hacks(&found);
+                        app.status = if fail == 0 { format!("Borrados {ok} hack(s).") } else { format!("Borrados {ok}; {fail} no se pudieron (¿abiertos?).") };
+                    } else {
+                        app.status = "No he borrado nada.".into();
+                    }
+                    app.progress = -1;
+                }
+            }
+            5 => match clear_cache() {
+                Ok(n) => { app.status = format!("Caché limpia: {:.1} MB liberados.", n as f64 / 1_048_576.0); app.progress = -1; }
+                Err(e) => app.fail(&format!("No se pudo limpiar la caché: {e}")),
+            },
+            6 => open_url("https://discord.gg/N5BPNCdPkS"),
+            1000..=1003 => {
+                if let Some(v) = app.option_data.get(app.selected).cloned() {
+                    c.visual = v;
+                    save(app, &c);
+                    app.status = format!("Mod visual «{}». Se aplica al pulsar Jugar.", c.visual);
+                }
+            }
+            _ => {}
+        }
+    }
+    let c = load_config();
+    let presets = ["rendimiento", "equilibrado", "ultra", "sin-sombras"];
+    let mut app = App::new(
+        "MoonBlox",
+        "Soy SoyHckrcitoo. Ajusta lo que quieras y pulsa Jugar:\nRoblox no se abre hasta que tú lo digas.",
+        vec![],
+        Theme { bg_top: (0,0,0), bg_bottom: (0,0,0), accent_a: (74,222,128), accent_b: (74,222,128), card: (0,0,0), variant: 1 },
+        "SoyHckrcitoo · launcher legit, sin Bloxstrap · Discord y MoontopiaSMP en mi web",
+        on_click,
+    );
+    app.data = c.serialize();
+    app.selector_label = "Mod visual".into();
+    app.options = vec![
+        "Rendimiento — más FPS, menos sombras".into(),
+        "Equilibrado — lo normal, recomendado".into(),
+        "Ultra — mejor imagen".into(),
+        "Sin sombras — para PC flojos".into(),
+    ];
+    app.option_data = presets.iter().map(|s| s.to_string()).collect();
+    app.selected = presets.iter().position(|p| *p == c.visual).unwrap_or(1);
+    app.add_button(1, "Jugar a Roblox", BtnKind::Primary, 48, 0, 684, 56);
+    app.add_button(2, "FPS", BtnKind::Secondary, 48, 0, 684, 48);
+    app.add_button(3, "Calidad", BtnKind::Secondary, 48, 0, 684, 40);
+    app.add_button(4, "Detectar hacks y borrarlos", BtnKind::Danger, 48, 0, 684, 40);
+    app.add_button(5, "Limpiar caché de Roblox", BtnKind::Secondary, 48, 0, 684, 40);
+    app.add_button(6, "Mi Discord", BtnKind::Ghost, 48, 0, 684, 34);
+    app.status = "Elige ajustes y pulsa «Jugar a Roblox».".into();
+    refresh(&mut app);
+    run(app, "MoonBlox", 780, 920);
+}
+
+fn main() {
+    // Sin argumentos en Windows = ventana launcher (no abre Roblox solo).
+    // Con argumentos = comandos de siempre (play, fps, visual, hacks...).
+    #[cfg(windows)]
+    if env::args().len() <= 1 { gui_main(); return; }
+    cli_main();
 }
 
 #[cfg(test)]
