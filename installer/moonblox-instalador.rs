@@ -173,18 +173,18 @@ fn main() {
     let current = installed_dir();
     let mut app = App::new(
         "MoonBlox",
-        "El launcher legit de SoyHckrcitoo para Roblox: abre el Roblox oficial\ncon FPS desbloqueados y ajustes de rendimiento. Sin inyección.",
+        "Soy SoyHckrcitoo. MoonBlox abre el Roblox oficial con los FPS\ndesbloqueados. No inyecta nada y no toca tu cuenta.",
         vec![
             "FPS desbloqueados y FastFlags de rendimiento".into(),
             "Usa el Roblox oficial: tu cuenta va segura".into(),
             "Acceso directo en el Escritorio y el menú Inicio".into(),
             "Se borra del todo desde aquí o desde Aplicaciones".into(),
         ],
-        Theme { bg_top: (0, 0, 0), bg_bottom: (0, 0, 0), accent_a: (0, 170, 150), accent_b: (37, 99, 235), card: (10, 14, 22), variant: 1 },
-        "SoyHckrcitoo  •  Launcher legit e independiente, sin Bloxstrap/Lucy's  •  Sin administrador",
+        Theme { bg_top: (0, 0, 0), bg_bottom: (0, 0, 0), accent_a: (74, 222, 128), accent_b: (74, 222, 128), card: (0, 0, 0), variant: 1 },
+        "SoyHckrcitoo · independiente, sin Bloxstrap · sin administrador",
         on_click,
     );
-    app.selector_label = "¿Dónde quieres instalar MoonBlox?".into();
+    app.selector_label = "Dónde lo instalo".into();
     app.options_top = 348;
     app.options = vec![
         format!("Recomendada: {}", default_dir().display()),
@@ -205,7 +205,7 @@ fn main() {
     refresh_info(&mut app);
     app.add_button(1, if installed { "Reinstalar / actualizar MoonBlox" } else { "Instalar MoonBlox" }, BtnKind::Primary, 48, 548, 684, 56);
     app.add_button(2, "Borrar MoonBlox del PC", BtnKind::Danger, 48, 616, 684, 48);
-    app.add_button(3, "Únete a mi Discord", BtnKind::Ghost, 262, 672, 256, 34);
+    app.add_button(3, "Mi Discord", BtnKind::Ghost, 262, 672, 256, 34);
     app.status = if installed {
         format!("MoonBlox ya está instalado en {}. Puedes actualizarlo o borrarlo.", current.display())
     } else {
