@@ -1,0 +1,11 @@
+[package]
+name = "moonblox"
+version = "1.0.1"
+edition = "2021"
+description = "MoonBlox: launcher legit independiente, sin Bloxstrap para Roblox (no es un cliente, usa el Roblox oficial)"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
