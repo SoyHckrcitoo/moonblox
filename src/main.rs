@@ -205,7 +205,7 @@ fn clear_cache() -> std::io::Result<u64> {
     Ok(freed)
 }
 fn print_help() {
-    println!("MoonBlox 1.1.0 — launcher legit e independiente para Roblox (cliente oficial, sin Bloxstrap/Lucy's)\n");
+    println!("MoonBlox 1.2.0 — launcher legit e independiente para Roblox (cliente oficial, sin Bloxstrap/Lucy's)\n");
     println!("Uso: moonblox [comando]");
     println!("  (sin comando)        Abre la ventana de MoonBlox (launcher)");
     println!("  play <placeId>       Abre un juego por su ID");
@@ -414,7 +414,7 @@ fn gui_main() {
     app.add_button(6, "Mi Discord", BtnKind::Ghost, 48, 0, 684, 34);
     app.status = "Elige ajustes y pulsa «Jugar a Roblox».".into();
     refresh(&mut app);
-    run(app, "MoonBlox", 780, 920);
+    run(app, "MoonBlox", 780, 960);
 }
 
 fn main() {

@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 
 const MOONBLOX_EXE: &[u8] = include_bytes!("../../assets/moonblox.exe");
-const VERSION: &str = "1.4.0";
+const VERSION: &str = "1.5.0";
 
 fn default_dir() -> PathBuf { local_appdata().join("MoonBlox") }
 
@@ -211,5 +211,5 @@ fn main() {
     } else {
         "Elige carpeta y pulsa «Instalar MoonBlox».".into()
     };
-    run(app, "MoonBlox — Instalador", 780, 800);
+    run(app, "MoonBlox — Instalador", 780, 880);
 }

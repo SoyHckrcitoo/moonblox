@@ -1,6 +1,6 @@
 [package]
 name = "moonblox"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 description = "MoonBlox: launcher legit independiente, sin Bloxstrap para Roblox (no es un cliente, usa el Roblox oficial)"
 license = "MIT"
